@@ -1,0 +1,49 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Applications{% endblock %}
+{% block content %}
+<h1>My Applications</h1>
+
+<div class="card">
+    <form method="get" class="row">
+        <input type="text" name="q" placeholder="Search company or role..." value="{{ query }}" style="flex:2;margin-bottom:0;">
+        <select name="status" style="flex:1;margin-bottom:0;">
+            <option value="">All statuses</option>
+            {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn" type="submit">Filter</button>
+        <a class="btn secondary" href="{% url 'application_list' %}">Clear</a>
+    </form>
+</div>
+
+<div class="card">
+    {% if page_obj %}
+    <table>
+        <tr><th>Company</th><th>Role</th><th>Status</th><th>Applied</th><th>Follow-up</th><th></th></tr>
+        {% for app in page_obj %}
+        <tr>
+            <td>{{ app.company_name }}</td>
+            <td>{{ app.role }}</td>
+            <td><span class="badge {{ app.status }}">{{ app.get_status_display }}</span></td>
+            <td>{{ app.date_applied }}</td>
+            <td>{% if app.follow_up_date %}{{ app.follow_up_date }}{% if app.is_followup_due %} ⚠️{% endif %}{% else %}—{% endif %}</td>
+            <td><a href="{% url 'application_detail' app.pk %}">View →</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <div class="row" style="margin-top:16px;">
+        {% if page_obj.has_previous %}
+            <a class="btn secondary" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&status={{ status_filter }}">← Prev</a>
+        {% endif %}
+        <span class="muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a class="btn secondary" href="?page={{ page_obj.next_page_number }}&q={{ query }}&status={{ status_filter }}">Next →</a>
+        {% endif %}
+    </div>
+    {% else %}
+        <p class="muted">No applications found. <a href="{% url 'application_create' %}">Add one</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

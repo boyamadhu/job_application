@@ -1,0 +1,23 @@
+{% extends 'tracker/base.html' %}
+{% block title %}{{ application.company_name }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>{{ application.company_name }} <span class="muted">— {{ application.role }}</span></h1>
+    <p><span class="badge {{ application.status }}">{{ application.get_status_display }}</span></p>
+
+    <table>
+        <tr><th>Applied On</th><td>{{ application.date_applied }}</td></tr>
+        <tr><th>Location</th><td>{{ application.location|default:"—" }}</td></tr>
+        <tr><th>Job Link</th><td>{% if application.job_link %}<a href="{{ application.job_link }}" target="_blank">Open Posting</a>{% else %}—{% endif %}</td></tr>
+        <tr><th>Follow-up Date</th><td>{{ application.follow_up_date|default:"—" }}</td></tr>
+        <tr><th>Resume Version</th><td>{{ application.resume_version|default:"—" }}</td></tr>
+        <tr><th>Notes</th><td>{{ application.notes|default:"—"|linebreaks }}</td></tr>
+    </table>
+
+    <div class="row" style="margin-top:18px;">
+        <a class="btn" href="{% url 'application_update' application.pk %}">Edit</a>
+        <a class="btn danger" href="{% url 'application_delete' application.pk %}">Delete</a>
+        <a class="btn secondary" href="{% url 'application_list' %}">← Back to list</a>
+    </div>
+</div>
+{% endblock %}

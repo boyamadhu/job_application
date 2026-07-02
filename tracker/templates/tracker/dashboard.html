@@ -1,0 +1,42 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Welcome, {{ user.username }} 👋</h1>
+
+<div class="grid">
+    <div class="card stat"><div class="num">{{ total }}</div><div class="label">Total Applications</div></div>
+    <div class="card stat"><div class="num">{{ status_map.APPLIED|default:0 }}</div><div class="label">Applied</div></div>
+    <div class="card stat"><div class="num">{{ status_map.INTERVIEW|default:0 }}</div><div class="label">Interviews</div></div>
+    <div class="card stat"><div class="num">{{ status_map.OFFER|default:0 }}</div><div class="label">Offers</div></div>
+</div>
+
+{% if due_followups %}
+<div class="card" style="border-color:var(--warn);">
+    <h2>⏰ Follow-ups Due</h2>
+    {% for app in due_followups %}
+        <p><a href="{% url 'application_detail' app.pk %}">{{ app.company_name }} — {{ app.role }}</a>
+        <span class="muted">(follow up by {{ app.follow_up_date }})</span></p>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>Recent Applications</h2>
+    {% if recent_applications %}
+    <table>
+        <tr><th>Company</th><th>Role</th><th>Status</th><th>Date</th><th></th></tr>
+        {% for app in recent_applications %}
+        <tr>
+            <td>{{ app.company_name }}</td>
+            <td>{{ app.role }}</td>
+            <td><span class="badge {{ app.status }}">{{ app.get_status_display }}</span></td>
+            <td>{{ app.date_applied }}</td>
+            <td><a href="{% url 'application_detail' app.pk %}">View →</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+        <p class="muted">No applications yet. <a href="{% url 'application_create' %}">Add your first one</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}
